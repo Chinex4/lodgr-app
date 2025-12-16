@@ -1,24 +1,49 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import "react-native-gesture-handler";
+import React, { useEffect } from "react";
+import { Appearance, Platform, View } from "react-native";
+import { Slot } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+import Toast from "react-native-toast-message";
+import "@/global.css"
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [fontsLoaded] = useFonts({
+    "Satoshi-Regular": require("../assets/fonts/Satoshi-Regular.otf"),
+    "Satoshi-Black": require("../assets/fonts/Satoshi-Black.otf"),
+    "Satoshi-BlackItalic": require("../assets/fonts/Satoshi-BlackItalic.otf"),
+    "Satoshi-Italic": require("../assets/fonts/Satoshi-Italic.otf"),
+    "Satoshi-Medium": require("../assets/fonts/Satoshi-Medium.otf"),
+    "Satoshi-MediumItalic": require("../assets/fonts/Satoshi-MediumItalic.otf"),
+    "Satoshi-Light": require("../assets/fonts/Satoshi-Light.otf"),
+    "Satoshi-Bold": require("../assets/fonts/Satoshi-Bold.otf"),
+  });
+
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!fontsLoaded) return;
+
+      } catch {
+        // no-op
+      } finally {
+        SplashScreen.hideAsync().catch(() => {});
+      }
+    })();
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) return null;
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
+      <View style={{ flex: 1 }}>
+        <Slot />
+        <Toast
+          topOffset={Platform.select({ ios: 60, android: 40 })}
+          visibilityTime={2500}
+        />
+      </View>
   );
 }
